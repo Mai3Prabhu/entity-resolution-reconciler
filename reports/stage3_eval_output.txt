@@ -1,0 +1,76 @@
+dev: 1750 A, 1148 true pairs | held-out: 750 A, 501 true pairs
+
+================ WITH registry ================
+dev candidate pairs: 68069  (positives 1111, negatives 66958); blocking recall on dev 0.9678
+DEV, 5-fold grouped CV (fit + threshold chosen on the other folds each time):
+  pooled over folds                  precision 0.9915  recall 0.9199  F1 0.9544   (TP 1056, predicted 1065, true 1148)
+  per-fold F1: 0.958 0.961 0.957 0.945 0.950
+DEV, final model refit on all dev (optimistic, same data): threshold 7.34
+  dev resubstitution                 precision 0.9915  recall 0.9199  F1 0.9544   (TP 1056, predicted 1065, true 1148)
+
+Learned weights (log2 likelihood ratio; + = evidence for a match):
+  feature       level                                        m       u   weight
+  name+words    name exact + same word set               0.770  0.0002   +11.90
+  name+words    name very close (>=92) + same word set   0.052  0.0002    +8.01
+  name+words    name very close (>=92) + most words shared (>=0.67)   0.012  0.0000   +10.65
+  name+words    name very close (>=92) + some words shared (>=0.34)   0.015  0.0014    +3.44
+  name+words    name close (>=85) + same word set        0.031  0.0000   +12.01
+  name+words    name close (>=85) + most words shared (>=0.67)   0.002  0.0000    +8.22
+  name+words    name close (>=85) + some words shared (>=0.34)   0.004  0.0132    -1.72
+  name+words    name close (>=85) + one word shared      0.002  0.0007    +1.68
+  name+words    name similar (>=75) + same word set      0.060  0.0000   +10.65
+  name+words    name similar (>=75) + some words shared (>=0.34)   0.009  0.0446    -2.25
+  name+words    name similar (>=75) + one word shared    0.003  0.0126    -2.01
+  name+words    name weak (>=60) + same word set         0.004  0.0000    +7.48
+  name+words    name weak (>=60) + some words shared (>=0.34)   0.004  0.0224    -2.48
+  name+words    name weak (>=60) + one word shared       0.001  0.2448    -7.52
+  name+words    name different (<60) + one word shared   0.002  0.5524    -7.95
+  name+words    name different (<60) + no word shared    0.021  0.1047    -2.32
+  city          same city                                0.820  0.1915    +2.10
+  city          same 3-letter prefix (abbreviation)      0.175  0.0387    +2.18
+  city          different city                           0.005  0.7698    -7.17
+  address       same address                             0.983  0.0088    +6.80
+  address       similar address (>=85)                   0.002  0.0225    -3.39
+  address       different address                        0.015  0.9687    -6.01
+  jurisdiction  same country                             0.999  1.0000    -0.00
+  date          same full date                           0.672  0.0132    +5.67
+  date          same year (one side year-only)           0.324  0.0923    +1.81
+  date          same year, different day/month           0.001  0.1535    -7.06
+  date          different year                           0.003  0.7409    -7.74
+  registry      same digits                              0.995  0.0001   +13.30
+  registry      different digits                         0.005  0.9999    +0.00
+
+Diagnostic - force one-B-per-A (dev, same threshold):
+  best-per-A only                    precision 0.9941  recall 0.8815  F1 0.9344   (TP 1012, predicted 1018, true 1148)
+  all pairs >= threshold (ours)      precision 0.9915  recall 0.9199  F1 0.9544   (TP 1056, predicted 1065, true 1148)
+  (A records with >1 true match in dev: 43)
+
+Dev errors: 9 false positives, 55 false negatives among candidates
+  FALSE POSITIVE score 11.9: Hirayx Steel LTD | GB Birmingham 1999-01-09 || HIRAYX STEEL LIMITED |   
+  FALSE POSITIVE score 11.9: praszon  group alloys sa | BR  2004 || PRASZON GROUP ALLOYS S.A | BR  
+  FALSE POSITIVE score 10.7: Joross International Bearings Limited | GB Manchester 1968 || Joross Intl. Bearings Ltd. | GB  
+  FALSE POSITIVE score 10.7: Pelell Intl. Fasteners INC | SG  2016-04-09 || Pelell International Fasteners Inc | SG  
+  FALSE NEGATIVE score 6.6: Ulmuna Imports Finance Pte .Ltd. | SG Singapore  || Tessera  Glass Pte. Ltd. | SG Singapore 1958-04-16
+  FALSE NEGATIVE score 6.6: Falust National Timber LLC. | US Denver  || Coryx Exports Systems LLC | US Denver 1979-08-11
+  FALSE NEGATIVE score 6.6: Galorn National Systems Limited | GB Sheffield 2005-03-10 || Hiraara United Paper Limited | GB  
+  FALSE NEGATIVE score 5.9: Fulcrum Group Adhesives LLC | US  1961-02-13 || Fulcrum Group Adheesives LLC | US  1961
+
+================ WITHOUT registry ================
+dev candidate pairs: 68068  (positives 1110, negatives 66958); blocking recall on dev 0.9669
+DEV, 5-fold grouped CV (fit + threshold chosen on the other folds each time):
+  pooled over folds                  precision 0.9915  recall 0.9129  F1 0.9506   (TP 1048, predicted 1057, true 1148)
+  per-fold F1: 0.953 0.956 0.957 0.940 0.946
+DEV, final model refit on all dev (optimistic, same data): threshold 7.31
+  dev resubstitution                 precision 0.9915  recall 0.9129  F1 0.9506   (TP 1048, predicted 1057, true 1148)
+
+================ REGISTRY ABLATION (dev CV F1) ================
+  with registry 0.9544 | without 0.9506 | difference +0.0038
+
+================ HELD-OUT 30%% (untouched until now) ================
+  with registry                      precision 0.9936  recall 0.9261  F1 0.9587   (TP 464, predicted 467, true 501)
+  without registry                   precision 0.9935  recall 0.9162  F1 0.9533   (TP 459, predicted 462, true 501)
+
+================ FULL-RUN TIMING (50k x 50k, one core) ================
+  normalization 3.5s | candidates 18.5s | feature extraction 28.6s (cheap fields+prune 10.2s, name features 18.4s) | scoring 0.4s
+  total 51.1s; 1931987 candidate pairs, 437985 survived pruning (77% pruned); 30221 accepted at threshold 7.34
+  pruning lossless on the 2,500 sampled A: unpruned 1532 pairs, pruned 1532 pairs, identical: True
