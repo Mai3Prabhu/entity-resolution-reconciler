@@ -20,8 +20,7 @@ pip install -r requirements.txt
   records match it.
 - The program loads pre-trained weights and the decision threshold from `model/model.json`;
   it does **not** retrain during execution and needs no labels.
-- Execution is offline (no network access after the one-time `pip install`) and is designed
-  for a single CPU core (single process, single thread).
+- Execution requires no network access. Dependencies must be installed beforehand using pip install -r requirements.txt.
 
 Details, offline installation and reproduction steps follow below.
 
