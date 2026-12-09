@@ -1,0 +1,2046 @@
+  ⎿  SessionStart:startup says: SonarQube plugin initialised.
+       sonarqube-cli: ✗ not found — run /sonarqube:sonar-integrate
+       SonarQube hooks: ✗ no hooks installed — run /sonarqube:sonar-integrate
+
+> Project: Entity Resolution — The Reconciler
+
+  I am working on an engineering challenge called The Reconciler. Before we
+  start implementing anything, I want you to understand the complete problem,
+  inspect the available data and help me plan a technically sound solution.
+
+  1. Problem Statement
+
+  We are given two CSV files containing company records:
+
+  register_a.csv — approximately 50,000 company records.
+
+  register_b.csv — approximately 50,000 company records.
+
+  The same real-world company may appear in both files, but its information may
+  be represented differently.
+
+  For example:
+
+  | Register A | Register B |
+  | Reliance Industries Ltd. | RELIANCE INDUSTRIES LIMITED |
+  | Tata Consultancy Services | TATA CONSULTANCY SVCS |
+  | Infosys Limited | INFOSYS LTD |
+
+  Our task is to identify which records in Register A and Register B refer to
+  the same real-world company.
+
+  This is an Entity Resolution / Record Linkage problem.
+
+  The datasets contain companies that may have:
+
+  Different name formats and abbreviations.
+
+  Minor spelling differences.
+
+  Missing information.
+
+  Different address representations.
+
+  Different date formats.
+
+  Inconsistent city names.
+
+  2. Available Columns
+
+  Both files contain the following fields:
+
+  | Column | Description |
+  | record_id | Unique row identifier within its own file |
+  | name | Company name |
+  | jurisdiction | Two-letter country code, sometimes empty |
+  | city | City name, sometimes abbreviated or missing |
+  | address_line | Company address, often empty or inconsistently written |
+  | incorporated | Incorporation date; may have different formats or only a
+  year |
+  | registry_ref | Registry-specific reference number, usually empty and
+  different between files |
+
+  Important: registry_ref belongs to the individual registry. Do not assume
+  that values from the two files are directly comparable.
+
+  3. Technical Constraints
+
+  These constraints are strict:
+
+  The complete solution must execute in under 90 seconds.
+
+  It must use only ONE CPU core.
+
+  It must work completely offline, without internet access.
+
+  It must work on a clean Linux computer.
+
+  It will be evaluated on a second pair of datasets that we have never seen.
+
+  Each input file contains approximately 50,000 records.
+
+  A naive comparison of every record in A against every record in B would
+  result in approximately 2.5 billion comparisons. Therefore, an efficient
+  candidate-generation strategy is essential.
+
+  4. Available Ground Truth
+
+  We also have:
+
+  sample_key.csv
+
+  This file contains 2,500 records from Register A along with their correct
+  matching records.
+
+  We must use this sample to evaluate our solution.
+
+  The evaluation metrics are:
+
+  Precision: How many predicted matches are actually correct?
+
+  Recall: How many actual matches did we successfully identify?
+
+  F1 score: Harmonic mean of precision and recall.
+
+  Our objective is to achieve a strong F1 score while respecting the runtime
+  constraint.
+
+  We must be careful not to overfit our solution to these 2,500 examples
+  because the final evaluation uses unseen data.
+
+  5. Required Deliverables
+
+  Our final project must contain:
+
+  1. matches.csv
+
+  Contains predicted matching pairs.
+
+  Two columns: a_record_id,b_record_id.
+
+  No header row.
+
+  One row per predicted matching pair.
+
+  2. run.sh
+
+  Must support:
+
+  ./run.sh register_a.csv register_b.csv matches.csv
+
+  It should execute the complete pipeline.
+
+  3. Source code
+
+  Organized into understandable modules.
+
+  4. claims.json
+
+  Must contain:
+
+  {
+  "expected_precision": 0.00,
+  "expected_recall": 0.00,
+  "expected_f1": 0.00,
+  "how_you_measured": "One paragraph explaining the evaluation methodology."
+  }
+
+  5. SETUP.md
+
+  Include exact installation and execution instructions for a clean Linux
+  machine.
+
+  6. Proposed Technical Direction
+
+  I am considering a Python-based Entity Resolution pipeline.
+
+  Some techniques worth investigating are:
+
+  Data cleaning and normalization.
+
+  Blocking / candidate generation to reduce unnecessary comparisons.
+
+  Fuzzy string matching using RapidFuzz.
+
+  Token-based similarity.
+
+  Multi-field matching using company name, city, address, jurisdiction and
+  incorporation date.
+
+  Rule-based scoring or a supervised classification model, if the available
+  ground truth supports it.
+
+  Threshold calibration using validation data.
+
+  Runtime and memory optimization.
+
+  These are potential approaches, not fixed requirements. Evaluate whether they
+  are appropriate after inspecting the actual datasets.
+
+  Do not assume that a particular algorithm, similarity metric, feature weight
+  or threshold is correct without evidence.
+
+  7. How I Want You to Work
+
+  This is extremely important.
+
+  I am using this project to demonstrate my engineering and problem-solving
+  skills. I need to understand and explain everything implemented.
+
+  I want you to act as a technical collaborator, not simply generate the entire
+  project.
+
+  Follow these rules:
+
+  First inspect the project directory and identify the available CSV files.
+
+  Examine the actual schemas, sample records, missing values, duplicates and
+  data-quality issues.
+
+  Inspect the structure of sample_key.csv and determine how its ground truth is
+  represented.
+
+  Explain the problem in terms of the actual data.
+
+  Propose a suitable system architecture.
+
+  Explain why each technique is needed and what alternatives exist.
+
+  Discuss the trade-offs between precision, recall, speed and memory.
+
+  Identify potential failure cases, especially cases where blocking could miss
+  correct matches.
+
+  Suggest an evaluation methodology that avoids overfitting.
+
+  Consider the single-core and 90-second constraints from the beginning.
+
+  Implementation rules
+
+  Do not write implementation code yet.
+
+  Do not modify, delete or overwrite any existing files.
+
+  Do not install packages without asking me first.
+
+  Do not introduce unnecessary frameworks or complicated architecture.
+
+  Prefer simple, efficient and explainable Python implementations.
+
+  Explain important design decisions before implementing them.
+
+  Work in small stages and wait for my approval before moving to the next
+  stage.
+
+  Communication style
+
+  I am relatively new to Entity Resolution.
+
+  Explain technical concepts in simple language, using small examples where
+  useful.
+
+  For every major component, explain:
+
+  What it does.
+
+  Why we need it.
+
+  How it works.
+
+  Why we chose it over alternatives.
+
+  Its limitations.
+
+  If you make a recommendation, explain the reasoning rather than just stating
+  the recommendation.
+
+  8. Your First Task
+
+  For now, ONLY perform data inspection and technical analysis.
+
+  I want you to return:
+
+  A summary of the available files and their schemas.
+
+  An explanation of the ground-truth format.
+
+  Observations about data quality.
+
+  Potential challenges in matching these records.
+
+  A proposed end-to-end architecture.
+
+  A proposed blocking strategy.
+
+  A proposed matching and scoring strategy.
+
+  An evaluation plan using sample_key.csv.
+
+  A preliminary runtime strategy to meet the 90-second constraint.
+
+  Do not implement anything yet.
+
+  Wait for my approval after presenting your findings
+
+● I'll start by looking at what's in the project directory.
+
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+● Two things stand out: some blank B ids in sample_key.csv mean unmatched A
+  records, and rapidfuzz isn't installed. I'm profiling the data next with a
+  scratchpad script, leaving your project untouched. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The key gives 2,569 rows for 2,500 A ids, and about 920 A records have no
+  match. I'm examining that structure, the junk values, and how the blocking
+  keys hold up. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Two surprises turned up: some key pairs have entirely different names, and B
+  holds near-duplicate companies. I'm checking those odd pairs before measuring
+  blocking options. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● A86149908 and B86149908 share their digits but differ in prefix letters, a
+  possibly major finding I'm testing, and I'm also counting how often the name
+  fails while other fields still identify the match. · summary
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● The digits match in all 142 true pairs that have refs on both sides, which
+  cuts against the brief's warning, so I'm quantifying that carefully. I'm
+  fixing a Windows print error first. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Stage 1: Data inspection and technical analysis
+
+  I changed nothing in your project. My profiling scripts are in the scratchpad
+  folder, and I installed nothing. All numbers below come from the real files.
+  "True pairs" means the 1,649 matched rows in sample_key.csv.
+
+  1. Files and schemas
+
+  ┌──────────────────────┬────────┬──────────────────────────────────────────┐
+  │         File         │  Rows  │                  Notes                   │
+  ├──────────────────────┼────────┼──────────────────────────────────────────┤
+  │ data/register_a.csv  │ 50,000 │ ids A000000–A049999, all unique          │
+  ├──────────────────────┼────────┼──────────────────────────────────────────┤
+  │ data/register_b.csv  │ 50,000 │ ids B000000–B049999, all unique          │
+  ├──────────────────────┼────────┼──────────────────────────────────────────┤
+  │ data/sample_key.csv  │ 2,569  │ columns a_record_id,b_record_id          │
+  ├──────────────────────┼────────┼──────────────────────────────────────────┤
+  │ data/check_format.py │        │ the organisers' format checker for       │
+  │                      │        │ matches.csv                              │
+  └──────────────────────┴────────┴──────────────────────────────────────────┘
+
+  The seven columns are the same in both registers. The fill rate shows how much
+  each field can help:
+
+  ┌──────────────┬───────┬───────────────────────────────────────────────────┐
+  │    Field     │ Empty │                What it looks like                 │
+  ├──────────────┼───────┼───────────────────────────────────────────────────┤
+  │ name         │ 0.6%  │ the core signal, but dirty                        │
+  ├──────────────┼───────┼───────────────────────────────────────────────────┤
+  │ jurisdiction │ 8%    │ 10 country codes, evenly spread (about 4,500      │
+  │              │       │ each)                                             │
+  ├──────────────┼───────┼───────────────────────────────────────────────────┤
+  │ city         │ 22%   │ about 250 distinct values, with abbreviations     │
+  ├──────────────┼───────┼───────────────────────────────────────────────────┤
+  │ address_line │ 55%   │ e.g. 241 Industrial Estate, Tokyo                 │
+  ├──────────────┼───────┼───────────────────────────────────────────────────┤
+  │ incorporated │ 38%   │ 4 formats, plus junk                              │
+  ├──────────────┼───────┼───────────────────────────────────────────────────┤
+  │ registry_ref │ 72%   │ A/B prefix plus 8 digits                          │
+  └──────────────┴───────┴───────────────────────────────────────────────────┘
+
+  2. The ground-truth format
+
+  - Blank B ids mean "no match exists". 920 of the 2,500 sampled A records have
+    a blank b_record_id. Only 1,580 (63%) have a match.
+  - Only about 63% of A records should get a match. If we matched every A
+    record, precision would collapse. The pipeline has to be able to say "no
+    match".
+  - One A record can match several B records. 63 A records have 2 matches and 3
+    have 3 matches, which is why the key has 2,569 rows for 2,500 A ids.
+  - These look like duplicate records of the same company. For example, B has
+    both Noruna Cement Corp. and Noruna Cement Corp for one A record. So the
+    output must be one-to-many, not "best B per A".
+  - Registers also contain internal duplicates. About 1,400 normalised names
+    repeat inside A.
+  - Same name does not always mean same company. ALDER OVERSEAS METALS LTDA
+    appears with NL and BR, and with different cities. Treat those as distinct
+    companies.
+
+  3. Data quality, measured on the true pairs
+
+  ┌──────────────┬────────┬─────────┬──────────┬───────────────────────────┐
+  │    Field     │ Same   │ Differs │ One side │     What it tells us      │
+  │              │  text  │         │   empty  │                           │
+  ├──────────────┼────────┼─────────┼──────────┼───────────────────────────┤
+  │ name         │ 545    │ 1,094   │ 10       │ most true pairs are not   │
+  │              │        │         │          │ identical strings         │
+  ├──────────────┼────────┼─────────┼──────────┼───────────────────────────┤
+  │ jurisdiction │ 1,405  │ 0       │ 244      │ never conflicts in a true │
+  │              │        │         │          │  pair                     │
+  ├──────────────┼────────┼─────────┼──────────┼───────────────────────────┤
+  │              │        │         │          │ differences are           │
+  │ city         │ 805    │ 169     │ 675      │ formatting (SIN vs        │
+  │              │        │         │          │ Singapore)                │
+  ├──────────────┼────────┼─────────┼──────────┼───────────────────────────┤
+  │ address      │ 320    │ 3       │ 1,326    │ very reliable when both   │
+  │              │        │         │          │ sides exist               │
+  ├──────────────┼────────┼─────────┼──────────┼───────────────────────────┤
+  │ incorporated │ 126    │ 508     │ 1,015    │ differences are format    │
+  │              │        │         │          │ only (see below)          │
+  └──────────────┴────────┴─────────┴──────────┴───────────────────────────┘
+
+  Name corruption types seen.
+  - Case and spacing: ORVORN… vs orvorn…, double spaces.
+  - & vs and.
+  - Legal suffix variants: Ltd, Limited, PTE. LTD., P.L.C., G.M.B.H., K.K.,
+    Kabushiki Kaisha, Corp, Corporation.
+  - Word abbreviations: O/S vs Overseas, Tech vs Technologies, Pharma.
+  - Character typos: Txetiles, xEports, Quuinoss, Incorrporated.
+
+  Dates.
+  - There are four formats: 1960, 1960-08-08, 08/08/1960 and 8 Nov 1959.
+  - Slash dates mix day/month and month/day order, even within one country. The
+    first field exceeds 12 in about 3,600 rows and the second does in about
+    3,500.
+  - This means 02/04/1962 is ambiguous. Treating the pair as an unordered set,
+    month/day never conflicted in 417 true pairs, and the year differed in only
+    2 of 629.
+  - Junk values include -, N/A and impossible dates like 31/02/1990.
+
+  City. Abbreviations (SIN, DUB, RIO, KOL), ASCII-stripped names (Munchen,
+  Koln), and sometimes the city appears only in address_line.
+
+  registry_ref (important).
+  - The brief says not to assume these are comparable, but the evidence says
+    otherwise.
+  - In 142 of 142 true pairs where both sides have a ref, the 8 digits are
+    identical. Only the A/B prefix differs.
+  - Looking at the whole files, 2,531 digit strings occur in both registers. For
+    the 137 of those whose A record is in the sample, all 137 are true pairs.
+  - It's a very strong signal, but only about 5% of pairs have it. Whether the
+    unseen dataset behaves the same way is a risk (decision 1 below).
+
+  4. Challenges
+
+  1. Some true pairs have names that share nothing. About 96 of 1,649 (6%) have
+     name similarity under 0.3, for example Lorara Exports Adhesives BV vs
+     Quinesh Overseas Power B.V., or one name blank. They only match through
+     jurisdiction, city and date, or a ref. This puts a ceiling on any name-only
+     approach.
+  2. Blocking by name alone caps recall. My quick experiments below show it.
+  3. Precision traps from near-duplicates. Duplicate-looking companies in B must
+     not drag in false matches. Same-name-different-country cases need the
+     jurisdiction check.
+  4. Most fields are sparse. Any single field is missing in a third or more of
+     records, so the score must combine evidence and treat missing as "no
+     information", never as a mismatch.
+  5. Format ambiguity. The mixed date order must be handled by an unordered
+     comparison.
+  6. Hard negatives look rare. In 150 unmatched A records, only 2 had a B name
+     above 0.7 similarity. That is good for precision, though the hidden set may
+     differ.
+
+  5. Proposed architecture
+
+  load CSVs → normalise each field → build indexes on B → generate candidates
+  (union of
+  several blocking keys) → cheap filter → score each pair → threshold → write
+  matches.csv
+
+  Each step is a small module: load, normalize, blocking, features, score,
+  evaluate, main.
+
+  6. Blocking strategy
+
+  What it does and why we need it. Comparing all pairs means 2.5 billion
+  comparisons, which is impossible in 90 seconds. Blocking decides which few B
+  records are even worth comparing to each A record. The risk is that a true
+  pair never gets compared, so recall is lost before scoring starts.
+
+  What I measured on the true pairs (recall of true pairs found):
+
+  ┌────────────────────────────────────────────┬────────┬───────────────────┐
+  │                  Strategy                  │ Recall │  Avg candidates   │
+  │                                            │        │       per A       │
+  ├────────────────────────────────────────────┼────────┼───────────────────┤
+  │ Shared non-suffix name token (frequent     │ 92.7%  │ 122               │
+  │ tokens skipped)                            │        │                   │
+  ├────────────────────────────────────────────┼────────┼───────────────────┤
+  │ Shared 4-grams of the name core, at least  │ 89.0%  │ 119               │
+  │ 2                                          │        │                   │
+  └────────────────────────────────────────────┴────────┴───────────────────┘
+
+  So name blocking misses 7–11%. Some of those are typos (Txetiles), some are
+  different names entirely.
+
+  Proposed: union of several independent keys. If a pair is caught by any key,
+  it becomes a candidate:
+  1. Name tokens: an inverted index on rare words, ignoring suffixes like ltd.
+  2. Name q-grams: catches typos that break whole-word matching.
+  3. Canonical date + jurisdiction: catches the "different names" pairs.
+  4. Registry digits: exact lookup.
+  5. City + year or address, if the union is still short of the target.
+
+  Cost control. Jurisdiction never conflicts in true pairs, so I'd drop any
+  candidate where both sides have a jurisdiction and they differ. That should
+  cut candidates by roughly 10x for free.
+
+  Alternatives.
+  - Sorted-neighbourhood is simpler but weaker with typos.
+  - MinHash/LSH is overkill here.
+  - Embeddings need models and don't fit "offline, one core".
+
+  Limits. Blank-heavy records with a bad name may still be missed. We'll measure
+  the union recall before going further.
+
+  7. Matching and scoring strategy
+
+  For each candidate pair, compute a few explainable similarity features:
+  - Name: compare after normalisation, ignoring suffixes. Use token-set and
+    edit-distance style scores, which are RapidFuzz's strength, plus a separate
+    "suffix agrees" flag.
+  - Jurisdiction: agree, conflict, or unknown.
+  - City: compare canonical forms (SIN and Singapore equal), and fall back to
+    the address.
+  - Address: equal, different, or unknown.
+  - Date: exact, same year, or conflict. Treat missing and junk as unknown.
+  - Registry digits: equal or unknown.
+
+  Scoring options:
+
+  ┌─────────────────────────────────┬───────────────────┬──────────────────┐
+  │             Option              │       Pros        │       Cons       │
+  ├─────────────────────────────────┼───────────────────┼──────────────────┤
+  │ A. Hand-set rules and weights   │ simplest to       │ the numbers are  │
+  │                                 │ explain           │ guesses          │
+  ├─────────────────────────────────┼───────────────────┼──────────────────┤
+  │ B. Fellegi–Sunter style: each   │ explainable,      │                  │
+  │ field adds or subtracts         │ classic in record │ needs a little   │
+  │ evidence, weights estimated     │  linkage          │ maths            │
+  │ from the sample                 │                   │                  │
+  ├─────────────────────────────────┼───────────────────┼──────────────────┤
+  │ C. Logistic regression or       │ probably the best │ slightly harder  │
+  │ gradient-boosted trees on the   │  F1               │ to explain, adds │
+  │ features                        │                   │  a dependency    │
+  └─────────────────────────────────┴───────────────────┴──────────────────┘
+
+  I recommend B or a small logistic regression. There are only about 8 features,
+  so overfitting risk is low. Each learned weight reads as "how much does this
+  evidence matter", which is easy to defend.
+
+  Threshold and one-to-many. Accept every candidate above the threshold, not
+  just the best one. Consider also pulling in near-duplicates of an accepted B
+  record.
+
+  Precision vs recall. The threshold is the dial. We'll pick it by F1 on
+  held-out data.
+
+  8. Evaluation plan using sample_key.csv
+
+  - Positives: the 1,649 key pairs.
+  - Negatives: every other candidate for a sampled A record. The 920 blank rows
+    are especially valuable, because they prove those A records have no match.
+  - No overfitting: split the 2,500 A ids in half. Tune weights and threshold on
+    one half and report on the other half only. Cross-validation (e.g. 5 folds)
+    is a stronger variant.
+  - Keep the model small. Few parameters and a rounded threshold generalise
+    better than a tuned one.
+  - Ablations. Re-score without registry digits, without dates, and without
+    names to see what we depend on. If an unseen dataset drops one field, we
+    know the damage.
+  - Slice errors by jurisdiction and by "name blank" to find blind spots.
+  - A scoring caveat. Only the sampled A ids can be scored. Predictions for the
+    other 47,500 are unjudged, so precision measured on the sample is an
+    estimate. Please confirm how the real grader treats them.
+  - claims.json. We'll report the held-out numbers only, and say exactly how we
+    split.
+
+  9. Runtime strategy (90 s, one core)
+
+  ┌─────────────────────┬────────────────────────────────────────────────────┐
+  │        Step         │                Budget (dev machine)                │
+  ├─────────────────────┼────────────────────────────────────────────────────┤
+  │ Read 100k rows,     │ ~5 s                                               │
+  │ normalise           │                                                    │
+  ├─────────────────────┼────────────────────────────────────────────────────┤
+  │ Build indexes       │ ~3 s                                               │
+  ├─────────────────────┼────────────────────────────────────────────────────┤
+  │ Candidate           │ ~10 s (token pass measured at 0.3 s per 1,649 A    │
+  │ generation          │ records, so about 9 s for all)                     │
+  ├─────────────────────┼────────────────────────────────────────────────────┤
+  │ Pair filter and     │ ~20 s                                              │
+  │ scoring             │                                                    │
+  ├─────────────────────┼────────────────────────────────────────────────────┤
+  │ Output              │ <1 s                                               │
+  └─────────────────────┴────────────────────────────────────────────────────┘
+
+  - Target: about 40 s total, so a slower grader still passes.
+  - Speed-ups:
+    - Skip very frequent tokens.
+    - Cap candidates per A.
+    - Do cheap checks (jurisdiction, date) before expensive string scoring.
+    - Use RapidFuzz's C implementation for the expensive scoring.
+    - Precompute normalised strings once.
+  - Memory: the whole thing fits easily in a few hundred MB.
+  - Tooling note.
+    - RapidFuzz is not installed here (pandas 2.2.3 is).
+    - Installing it needs a one-time pip install.
+    - The run itself stays offline.
+    - A pure-standard-library fallback is possible but slower.
+    - If we use a learned model, I would implement it in plain numpy or
+      hand-coded rather than adding scikit-learn.
+
+  Decisions I need from you
+
+  1. registry_ref digits. Use them as a strong but optional signal, with an
+     ablation so we know the dependence? Or ignore them to follow the brief
+     literally? I recommend using them as optional evidence.
+  2. Dependencies. Is pip install rapidfuzz numpy acceptable in SETUP.md, or
+     must it be standard library only?
+  3. Scorer. Fellegi–Sunter-style weights (my recommendation) or a small
+     logistic regression?
+  4. Next stage. Shall I move to Stage 2: write normalize and blocking, and
+     measure union recall and candidate counts against the key?
+
+  I'll wait for your answers before writing any project code.
+
+> Thanks for the analysis. Let's proceed with Stage 2 with the following
+  decisions:
+
+  Registry references:
+  Use normalized registry-reference digits as optional positive evidence when
+  both records have meaningful values. Missing or different references must not
+  automatically reject a match. Keep the feature configurable so we can run an
+  ablation experiment later.
+
+  Dependencies:
+  RapidFuzz and NumPy are acceptable. Pin dependency versions and document
+  installation instructions for offline execution after installation.
+
+  Scoring:
+  We will initially use an explainable Fellegi–Sunter-style scoring approach.
+  Do not implement the final scorer yet. Focus on normalization and blocking
+  first.
+
+  Stage 2 implementation:
+
+  Implement:
+
+  normalize.py
+
+  blocking.py
+
+  Requirements:
+
+  Support missing and inconsistent values.
+
+  Avoid destructive normalization.
+
+  Use multiple complementary blocking strategies.
+
+  Deduplicate candidate pairs generated by different blocking strategies.
+
+  Preserve original record IDs.
+
+  Avoid comparing every A record against every B record.
+
+  Keep the implementation simple and explainable.
+
+  After implementation, evaluate:
+
+  Number of candidate pairs generated.
+
+  Union blocking recall against sample_key.csv.
+
+  Runtime for normalization and blocking separately.
+
+  Any known matches missed by blocking and why.
+
+  Important:
+  Do not tune blocking solely to maximize candidate recall without considering
+  candidate volume and the 90-second runtime constraint.
+
+  Before implementing, briefly explain the proposed blocking keys and why they
+  should work. Then implement Stage 2 and show me the results.
+
+  Keep the code modular and explain every important function so I can
+  understand and defend the implementation.
+
+● You've decided the open questions. I'll describe the blocking keys first, then
+  implement.
+
+  Proposed blocking keys
+
+  Each strategy answers "which B records share some evidence with this A
+  record?". The union of their answers is the candidate set.
+
+  #: 1
+  Key: Name tokens: the words of the name with the legal suffix removed (Ltd,
+    GmbH and so on)
+  Catches: typical pairs with case, suffix or spacing differences
+  Why it should work: company names have a rare "brand" word (Pelika, Solwan)
+    that both sides share
+  Risk: a typo in the rare word breaks it. Common words are skipped
+    automatically
+  ────────────────────────────────────────
+  #: 2
+  Key: Name 4-grams: overlapping 4-letter chunks of the core name, requiring
+    at least k shared
+  Catches: typos (Txetiles, Quuinoss)
+  Why it should work: a typo ruins one or two chunks, and most survive
+  Risk: costs more CPU, so it needs a tight cap
+  ────────────────────────────────────────
+  #: 3
+  Key: Canonical full date: unordered (year, day/month)
+  Catches: pairs whose names are very different
+  Why it should work: the date is in the same format after normalisation, and
+    month/day never conflicted in the sample
+  Risk: only about 62% of records have a date. Many companies can share a date
+  ────────────────────────────────────────
+  #: 4
+  Key: Registry digits
+  Catches: the 5% with a ref
+  Why it should work: exact match, tiny volume
+  Risk: optional and configurable, as agreed
+  ────────────────────────────────────────
+  #: 5
+  Key: Normalised address
+  Catches: records with an address
+  Why it should work: 3 conflicts in 323 pairs where both sides have one
+  Risk: 55% empty
+  ────────────────────────────────────────
+  #: 6
+  Key: City prefix + year
+  Catches: pairs with a blank or different name, a missing day, and no address
+  Why it should work: SIN and Singapore both give sin, and the year is rarely
+    wrong
+  Risk: broader keys give bigger buckets, so they get a cap
+
+  Two cross-cutting rules keep the volume down:
+  - Jurisdiction-partitioned indexes. If both sides have a jurisdiction, they
+    must agree, since they never conflicted in true pairs. Blank on either side
+    means "unknown", so the record is still compared. Every index is split by
+    jurisdiction, so we never even walk the postings of other countries.
+  - Posting-list cap. If a key matches too many B records, such as the word
+    exports, it carries little information, so we skip it. Same idea as dropping
+    stop words, but driven by the data.
+
+  All six are one reusable class configured with a key function, so the code
+  stays small. Now the implementation.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(src\normalize.py)
+  ⎿  Wrote 206 lines to src\normalize.py
+       1 """normalize.py - turn raw CSV rows into clean, comparable Recor
+         d objects.
+       2
+       3 Design rule: NON-DESTRUCTIVE. We never overwrite the raw text. E
+         very Record keeps
+       4 the original values (`name_raw`, `city_raw`, ...) next to the no
+         rmalized ones, and
+       5 a missing/junk value becomes an empty string / 0 meaning "unknow
+         n" (never a value
+       6 that could be mistaken for a real mismatch).
+     … +200 lines (ctrl+o to expand)
+
+● Write(src\blocking.py)
+  ⎿  Wrote 157 lines to src\blocking.py
+       1 """blocking.py - candidate generation ("which B records are wort
+         h comparing to this A?").
+       2
+       3 Idea: instead of comparing 50k x 50k, build an inverted index on
+          B
+       4 (key -> list of B record positions) and, for every A record, loo
+         k up only the
+       5 B records that share at least one key with it. Several different
+          keys are used
+       6 because each one fails on different kinds of damage; the UNION o
+     … +152 lines (~6 KB) (ctrl+o to expand)
+
+● Now the evaluation script. It times normalization and blocking separately, and
+  gives per-strategy and union recall. It also lists missed pairs with a
+  reason.
+
+● Write(scripts\eval_blocking.py)
+  ⎿  Wrote 137 lines to scripts\eval_blocking.py
+       1 """Stage-2 evaluation: how many candidates does blocking produce
+         , how many true
+       2 pairs (from sample_key.csv) does it keep, and how long does it t
+         ake?
+       3
+       4     python scripts/eval_blocking.py [--data data] [--no-registry
+         ] [--misses 25]
+       5         [--token-df N] [--qgram-df N] [--qgram-min N] [--date-df
+          N] [--city-year-df N]
+       6
+     … +131 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The first run reached 97.2% union recall but produced 11M candidate pairs and
+  took 22 s, mostly from the name_token strategy with its loose cap of 100 per
+  jurisdiction. I'm sweeping the caps on the 2,500 sampled A records, which
+  should scale to the full set at about 20x. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Lowering the token cap from 100 to 25 cut volume 3.5x and cost one true pair
+  out of 1,649. Candidate volume is now dominated by the q-gram strategy, so
+  I'll check a few more settings for it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Token cap 25, q-gram cap 60 and at least 4 shared q-grams brings it to about
+  2M pairs at roughly 97% recall, down from 11M. I'm making those the defaults
+  and running the full evaluation next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The extra edits were my own sed changes to the defaults. Before summarizing,
+  I'll check the 50 misses to see what evidence they still share. That shows
+  whether they are recoverable at all.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Stage 2 is done. normalize.py and blocking.py are written, and blocking finds
+  97.0% of the sample's true pairs from about 1.9M candidate pairs. No existing
+  files were changed. The new files are src/normalize.py, src/blocking.py and
+  scripts/eval_blocking.py. They use only the standard library, so nothing was
+  installed.
+
+  Results (full 50k × 50k run, default settings)
+
+  ┌─────────────────────────────┬───────────────────────────────────────────┐
+  │           Metric            │                   Value                   │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ Normalization (read and     │ 2.8 s                                     │
+  │ clean 100k rows)            │                                           │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ Blocking: build indexes +   │ 0.9 s + 13.4 s = 14.3 s                   │
+  │ query all A                 │                                           │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ Distinct candidate pairs    │ 1,931,987 (38.6 per A, max 435), about    │
+  │                             │ 1,300x fewer than 2.5 billion             │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ Union recall, pair-level    │ 1,599 / 1,649 = 96.97%                    │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ Union recall, A-level (any  │ 1,531 / 1,580 = 96.90%                    │
+  │ true B found)               │                                           │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ A records with zero         │ 145 (mostly the genuinely unmatched ones) │
+  │ candidates                  │                                           │
+  └─────────────────────────────┴───────────────────────────────────────────┘
+
+  ┌──────────────┬───────────────┬────────────┬────────────────────────────┐
+  │   Strategy   │   Proposed    │  Recall    │  Unique recall (lost if    │
+  │              │     pairs     │   alone    │          removed)          │
+  ├──────────────┼───────────────┼────────────┼────────────────────────────┤
+  │ name_token   │ 1,485,899     │ 92.4%      │ 6                          │
+  ├──────────────┼───────────────┼────────────┼────────────────────────────┤
+  │ name_qgram   │ 591,594       │ 93.3%      │ 8                          │
+  ├──────────────┼───────────────┼────────────┼────────────────────────────┤
+  │ full_date    │ 18,146        │ 25.3%      │ 9                          │
+  ├──────────────┼───────────────┼────────────┼────────────────────────────┤
+  │ address      │ 10,550        │ 19.4%      │ 4                          │
+  ├──────────────┼───────────────┼────────────┼────────────────────────────┤
+  │ city_year    │ 212,208       │ 27.5%      │ 8                          │
+  ├──────────────┼───────────────┼────────────┼────────────────────────────┤
+  │ registry_ref │ 2,578         │ 8.6%       │ 1                          │
+  └──────────────┴───────────────┴────────────┴────────────────────────────┘
+
+  - Why six strategies. Each one is the only strategy that finds some pairs. The
+    date, address and city-year strategies are tiny in volume but together
+    rescue about 20 pairs the name strategies can't.
+  - Registry ablation. --no-registry turns it off. Its measured effect on
+    blocking recall is 1 pair. Its real value should show up in scoring, as a
+    strong positive signal.
+
+  Recall vs volume
+
+  The first setting I tried had recall 97.15% but 11M pairs and slow queries. I
+  swept the caps and chose with volume in mind:
+
+  ┌────────────────────────────────────────────┬───────────┬───────────────┐
+  │                  Setting                   │  Recall   │     Pairs     │
+  ├────────────────────────────────────────────┼───────────┼───────────────┤
+  │ token cap 100, q-gram min 3 (first try)    │ 97.15%    │ 11.0M         │
+  ├────────────────────────────────────────────┼───────────┼───────────────┤
+  │ token cap 25, q-gram min 3                 │ 97.09%    │ 3.2M          │
+  ├────────────────────────────────────────────┼───────────┼───────────────┤
+  │ token cap 25, q-gram min 4 (chosen)        │ 96.97%    │ 1.9M          │
+  ├────────────────────────────────────────────┼───────────┼───────────────┤
+  │ token cap 25, q-gram cap 40, min 4         │ 96.91%    │ 1.8M          │
+  ├────────────────────────────────────────────┼───────────┼───────────────┤
+  │ loosening date, address and city-year caps │ no change │ slightly more │
+  └────────────────────────────────────────────┴───────────┴───────────────┘
+
+  I gave up 3 pairs (0.18%) for about 6x fewer candidates, which makes scoring
+  faster. I stopped there because further tightening saved little. The caps were
+  chosen on the same sample that measures recall. That is only mild tuning
+  (three coarse knobs, picked for volume), but the final claimed numbers must
+  come from held-out data, as planned.
+
+  The 50 missed pairs
+
+  ┌───────┬──────────────────────────────────────────────────────────────────┐
+  │ Count │                               Why                                │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │ 44    │ Names share nothing (similarity near 0). Only jurisdiction and   │
+  │       │ sometimes city or year survive                                   │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │ 4     │ One name is blank                                                │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │ 2     │ Similar names, but the typo hit the only rare word (Yarrow vs    │
+  │       │ Yarrwo)                                                          │
+  └───────┴──────────────────────────────────────────────────────────────────┘
+
+  - The 44 are effectively unrecoverable. None shares a full date or address. 27
+    share only city and country, which hundreds of other companies share too.
+    Pulling them in would add millions of pairs, and no scorer could confidently
+    accept them.
+  - This puts a practical ceiling of about 97% on recall for this key.
+  - The 2 near-identical-name misses are a known limitation. Typos break the
+    rare word, and the remaining words are too common to index. A prefix key on
+    the first word would catch them. I did not add it, to avoid more volume for
+    2 pairs.
+
+  How the code works (for defending it)
+
+  normalize.py (functions in call order)
+  - normalize_record(row) builds one Record and keeps the raw values alongside
+    the cleaned ones.
+  - normalize_name lowercases, folds accents, maps & to and and O/S to overseas,
+    and deletes dots (P.L.C. to plc). It then peels legal-form words (ltd,
+    gmbh) off the end only, so Co inside a name survives.
+  - normalize_city and city_from_address use the city column, or the part of the
+    address after the last comma. city_key is the first 3 letters, so SIN
+    equals Singapore.
+  - parse_date handles the four formats and junk. Slash dates store month and
+    day as an unordered pair, since the format mixes day-first and month-first.
+  - normalize_ref keeps digits only and returns blank if there are fewer than 6
+    digits or all digits are the same.
+  - load_register reads a CSV into a list of records, whose list position is the
+    index.
+  - Anything missing or junk becomes empty or 0, meaning "unknown".
+
+  blocking.py
+  - KeyStrategy is the only class. It takes a key function plus max_df (skip a
+    key shared by too many B records) and min_shared (how many keys a pair must
+    share).
+  - build makes the index key → jurisdiction → [B positions].
+  - candidates walks only the A record's own country and the unknown-country
+    list. Unknown-country A records search every country.
+  - build_strategies is the six-strategy configuration, with use_registry as the
+    ablation switch.
+  - generate_candidates runs every strategy per A, unions the sets so duplicates
+    collapse, and returns per-strategy counts.
+
+  Not measured: I did not run a separate with/without test of the country
+  filter, so I can't give an exact number for how much volume it saves.
+
+  Next step
+
+  Stage 3 would be feature extraction and the Fellegi–Sunter scorer. First I'd
+  build the labelled training set from these candidates, with positives from the
+  key and negatives from the other candidates. I'd also fix the dev/held-out
+  split, so everything after this is measured honestly. Shall I proceed?
+  ⎿  SessionStart:resume says: SonarQube plugin initialised.
+       sonarqube-cli: ✗ not found — run /sonarqube:sonar-integrate
+       SonarQube hooks: ✗ no hooks installed — run /sonarqube:sonar-integrate
+
+> Let's proceed towards Stage 3, but first perform two checks.
+
+  CHECK 1 - Country-filter ablation:
+
+  Measure the effect of the jurisdiction-based blocking filter.
+
+  Compare:
+
+  Current blocking with jurisdiction filtering.
+
+  Blocking without jurisdiction filtering.
+
+  Report:
+
+  Candidate counts.
+
+  Known matching pairs lost due to jurisdiction filtering.
+
+  Recall difference.
+
+  Runtime difference.
+
+  We need to understand whether jurisdiction filtering is introducing false
+  negatives.
+
+  CHECK 2 - Evaluation split:
+
+  Before developing the scorer, establish a reproducible 70/30 development and
+  held-out validation split.
+
+  Split by A record_id, ensuring that all matches belonging to one A record
+  stay in the same split.
+
+  Do not use the held-out validation set for feature selection, weight tuning
+  or threshold calibration.
+
+  Then proceed with Stage 3.
+
+  STAGE 3 - FEATURE EXTRACTION AND FELLEGI–SUNTER SCORING
+
+  Build feature extraction for candidate pairs:
+
+  Company name similarity.
+
+  Token-based name similarity.
+
+  City similarity.
+
+  Address similarity.
+
+  Jurisdiction agreement.
+
+  Incorporation date agreement.
+
+  Registry-reference agreement.
+
+  Implement an explainable Fellegi–Sunter-style scoring approach.
+
+  Estimate agreement and disagreement probabilities using the development data.
+  Handle missing values explicitly.
+
+  Registry references must remain optional positive evidence. Run an ablation
+  with and without this feature.
+
+  Create positive and negative training examples from the candidate pairs.
+  Verify that the sample ground truth is complete for the evaluated A records
+  before treating unlisted candidate pairs as negatives.
+
+  Do not treat unknown values as disagreements.
+
+  Do not assume one-to-one matching unless justified by the data.
+
+  Keep feature extraction, scoring and decision thresholds modular.
+
+  Evaluate precision, recall and F1 on development data, then report final
+  metrics on the untouched held-out validation set.
+
+  Report runtime for feature extraction and scoring separately.
+
+  IMPORTANT:
+
+  Do not optimize solely for F1 on the development set.
+
+  Do not modify the existing normalization or blocking implementation without
+  explaining why.
+
+  Explain every feature, weight and decision in simple terms.
+
+  Keep the implementation compatible with the 90-second, single-core
+  constraint.
+
+  First report the country-filter ablation and proposed evaluation split. Then
+  implement Stage 3 and show the results.
+
+● I'll start with the country-filter ablation, since it decides whether the
+  blocking stage is sound, and install the dependency you approved in parallel.
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(scripts\ablate_jurisdiction.py)
+  ⎿  Wrote 57 lines to scripts\ablate_jurisdiction.py
+       1 """Check 1: does the jurisdiction filter in blocking lose true p
+         airs?
+       2
+       3 Runs blocking over the 2,500 sampled A records twice (filter on
+         / filter off) and
+       4 compares candidate volume, true pairs found and time. Volume and
+          time for all
+       5 50,000 A records are extrapolated (x20) from the sample, since a
+         n unfiltered
+       6 full run is slow; the A sample is the same one used for the reca
+     … +52 lines (~2 KB) (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The jurisdiction filter drops 72% of candidate pairs (7.06M to about 1.95M)
+  with no true pairs lost, so it's safe on this data. I'm next checking that the
+  ground truth is complete before the split. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The split is 1,750 dev and 750 held-out A ids, with similar match rates in
+  both (63.0% and 63.7%). Next I'm running the ground-truth completeness check
+  on the dev A ids only, so the held-out set doesn't shape any design decisions.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The key looks complete: no missing registry-digit pairs, and only five
+  unlisted identical-name pairs, which are real negatives. I'm writing the Stage
+  3 feature extraction, scorer and decision rule as separate modules next.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now the evaluation script. Held-out evaluation is behind an explicit --heldout
+  flag, so I can run all development work and ablations first without touching
+  it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Dev cross-validated F1 is 0.919 (precision 0.971, recall 0.872) in about 50 s,
+  but recall sits well below the 0.97 blocking ceiling, so about 107 true pairs
+  are being lost. I'm examining those false negatives on dev data first.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The false negatives come from abbreviations like "Bros." and "Pharma" that
+  exact word matching misses, and the name and token features double count. I'm
+  changing features.py and scoring.py to add abbreviation-tolerant word matching
+  and a joint name feature, leaving normalize.py and blocking.py alone.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The scorer's dev F1 rose to 0.954 with no sign of overfitting, but runtime at
+  67 s is too close to the 90 s limit. Next I'll add a lossless upper-bound
+  prune that skips the costly name comparison when the cheap fields already rule
+  a pair out, and verify it accepts the same pairs. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Python converted my \n into a real newline while building the file. I'll fix
+  that one line.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● Update(scripts\eval_scorer.py)
+  ⎿  Added 1 line, removed 2 lines
+      165              t_cand += time.perf_counter() - t0
+      166              accepted += matcher.match_pairs(A, B, cands, model
+           , thr, True, tm)
+      167          t_feat = tm["cheap"] + tm["name"]
+      168 -        print("                                               
+      169 -================ FULL-RUN TIMING (50k x 50k, one core) =======
+          -=========")                                                   
+      168 +        print("\n================ FULL-RUN TIMING (50k x 50k, 
+          +one core) ================")                                  
+      169          print("  normalization %.1fs | candidates %.1fs | feat
+           ure extraction %.1fs (cheap fields+prune %.1fs, name features 
+           %.1fs) | scoring %.1fs" % (
+      170              t_norm, t_cand, t_feat, tm["cheap"], tm["name"], t
+           m["score"]))
+      171          print("  total %.1fs; %d candidate pairs, %d survived 
+           pruning (%.0f%% pruned); %d accepted at threshold %.2f" % (
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Runtime fell from 67 s to 25 s with pruning, and the decisions are unchanged
+  (30,221 accepted). I'm now taking the one look at the held-out set. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Both checks are done and Stage 3 is built. On the untouched held-out set the
+  scorer gets precision 0.994, recall 0.926 and F1 0.959, and a full run takes
+  about 25 s. I changed nothing in normalize.py or blocking.py. The new files
+  are split.py, features.py, scoring.py, decision.py, matcher.py and the scripts
+  under scripts/. I installed rapidfuzz 3.14.7. I didn't use NumPy, so it isn't
+  needed yet.
+
+  Check 1: jurisdiction filter ablation
+
+  I ran this on the 2,500 sampled A records. Volume and time for all of A are
+  extrapolated 20x.
+
+  ┌────────────────────────────────────┬───────────────┬────────────────┐
+  │                                    │  With filter  │ Without filter │
+  ├────────────────────────────────────┼───────────────┼────────────────┤
+  │ Candidate pairs (all A, estimated) │ 1.95M         │ 7.06M          │
+  ├────────────────────────────────────┼───────────────┼────────────────┤
+  │ True pairs found                   │ 1,599 / 1,649 │ 1,599 / 1,649  │
+  ├────────────────────────────────────┼───────────────┼────────────────┤
+  │ Recall                             │ 0.9697        │ 0.9697         │
+  ├────────────────────────────────────┼───────────────┼────────────────┤
+  │ Query time (all A, estimated)      │ 9 s           │ 31 s           │
+  └────────────────────────────────────┴───────────────┴────────────────┘
+
+  - True pairs lost to the filter: 0. Among the 1,405 true pairs with a country
+    on both sides, none disagree.
+  - Volume: the filter removes 72% of pairs, so it is safe and worth keeping.
+
+  Check 2: evaluation split and ground-truth completeness
+
+  - Split: src/split.py ranks A ids by sha256(salt + id) and takes the first
+    70%. It's deterministic, ignores file order, and works per A id, so all
+    matches of one A stay together. The output is splits/split_70_30.csv.
+
+  ┌──────────┬───────┬────────────┬────────────────┐
+  │          │ A ids │ True pairs │ A with a match │
+  ├──────────┼───────┼────────────┼────────────────┤
+  │ dev      │ 1,750 │ 1,148      │ 1,102          │
+  ├──────────┼───────┼────────────┼────────────────┤
+  │ held-out │ 750   │ 501        │ 478            │
+  └──────────┴───────┴────────────┴────────────────┘
+
+  - Is the key complete? (dev A ids only, scripts/check_ground_truth.py)
+
+  ┌─────────────────────────────────────────────────┬──────────┐
+  │                      Test                       │  Result  │
+  ├─────────────────────────────────────────────────┼──────────┤
+  │ Identical registry digits but not in key        │ 0 of 96  │
+  ├─────────────────────────────────────────────────┼──────────┤
+  │ Identical name and no date conflict, not in key │ 5 of 762 │
+  ├─────────────────────────────────────────────────┼──────────┤
+  │ Near-twin of a listed match                     │ 4        │
+  └─────────────────────────────────────────────────┴──────────┘
+
+    Four of the five name cases have different cities (Dubai vs London, Tokyo vs
+  Manchester), so they are real decoys. So I treat unlisted candidates as
+  negatives.
+  - One-to-many matching: I did not assume 1:1. Forcing one B per A drops dev F1
+    from 0.954 to 0.934, because 43 dev A records have more than one true
+    match.
+
+  Stage 3: how it works
+
+  Each candidate pair gets six comparison levels in src/features.py.
+
+  ┌─────────────────┬─────────────────────────────────────────┬─────────────┐
+  │     Feature     │                 Levels                  │    Notes    │
+  ├─────────────────┼─────────────────────────────────────────┼─────────────┤
+  │ Name + words    │ 30 combinations of edit-similarity band │ Described   │
+  │ (joint)         │  × word-overlap band                    │ below       │
+  ├─────────────────┼─────────────────────────────────────────┼─────────────┤
+  │ City            │ same, same 3-letter prefix, different   │ SIN =       │
+  │                 │                                         │ Singapore   │
+  ├─────────────────┼─────────────────────────────────────────┼─────────────┤
+  │ Address         │ same, similar (≥85), different          │             │
+  ├─────────────────┼─────────────────────────────────────────┼─────────────┤
+  │ Jurisdiction    │ same, different                         │             │
+  ├─────────────────┼─────────────────────────────────────────┼─────────────┤
+  │ Date            │ same full date, same year, same year    │             │
+  │                 │ but different day/month, different year │             │
+  ├─────────────────┼─────────────────────────────────────────┼─────────────┤
+  │ Registry        │ same digits, different                  │ Optional    │
+  └─────────────────┴─────────────────────────────────────────┴─────────────┘
+
+  - Level 0 is always "missing". It gets weight 0. It never counts as a
+    disagreement.
+  - Scoring (src/scoring.py): for each level, m = P(level | match) and u =
+    P(level | non-match), both measured on dev candidates. The weight is
+    log2(m/u). A pair's score is the sum of its weights.
+    - Same full date: +5.7.
+    - Same address: +6.8.
+    - Different city: −7.2.
+    - Different year: −7.7.
+    - Same registry digits: +13.3.
+  - Registry is positive-only. Its negative weight is clamped to 0, so different
+    or absent digits never reject a pair.
+  - Threshold (src/decision.py): I pick the middle of the F1 plateau (within
+    0.005 of the best), not the single peak. It is 7.34.
+  - Estimates are fitted on dev only. Held-out pairs are scored by the finished
+    dev model.
+
+  Results
+
+  ┌─────────────────────────────────────────────┬───────────┬────────┬───────┐
+  │                                             │ Precision │ Recall │  F1   │
+  ├─────────────────────────────────────────────┼───────────┼────────┼───────┤
+  │ Dev, 5-fold grouped CV (the honest dev      │ 0.992     │ 0.920  │ 0.954 │
+  │ number)                                     │           │        │       │
+  ├─────────────────────────────────────────────┼───────────┼────────┼───────┤
+  │ Held-out, with registry (single look)       │ 0.994     │ 0.926  │ 0.959 │
+  ├─────────────────────────────────────────────┼───────────┼────────┼───────┤
+  │ Held-out, without registry                  │ 0.994     │ 0.916  │ 0.953 │
+  └─────────────────────────────────────────────┴───────────┴────────┴───────┘
+
+  - Per-fold dev F1 ranges 0.945–0.961, and refitting on all dev gives the same
+    number as CV, so there's no sign of overfitting.
+  - Registry ablation: it adds about +0.004 dev, +0.005 held-out F1. It helps a
+    little and is never required.
+
+  Design decisions
+
+  I iterated on dev once, after the first run gave F1 0.919 (precision 0.971,
+  recall 0.872).
+
+  - What I found: the false negatives were systematic. The data abbreviates
+    words (Bros., Pharma, Intl., Infra, Engg) and my word feature only counted
+    exact words. Also, name similarity and word overlap were double-counting
+    each other, so an exact name scored +23.8 and let same-name decoys in a
+    different city through.
+  - What I changed:
+    - Abbreviation-tolerant word matching (prefix, ordered-letter abbreviation,
+      or typo).
+    - One joint name feature.
+  - Effect: dev F1 went from 0.919 to 0.954. I made no further tuning passes,
+    and I looked at held-out once, at the end.
+
+  Runtime (single core, all 50k × 50k)
+
+  ┌─────────────────────┬───────────────────────────────────────────────────┐
+  │        Step         │                       Time                        │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ Normalization       │ 3.1 s                                             │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ Candidate           │ 10.7 s                                            │
+  │ generation          │                                                   │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ Feature extraction  │ 11.1 s (5.1 cheap fields + prune, 6.0 name        │
+  │                     │ features)                                         │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ Scoring             │ 0.2 s                                             │
+  ├─────────────────────┼───────────────────────────────────────────────────┤
+  │ Total               │ 25.1 s                                            │
+  └─────────────────────┴───────────────────────────────────────────────────┘
+
+  - Before pruning: feature extraction alone took 46 s, 67 s total. I added a
+    lossless prune. If the cheap fields plus the best possible name weight (+12)
+    can't reach the threshold, the name comparison is skipped.
+  - Result: 77% of pairs are pruned and decisions are unchanged. It accepts the
+    same 30,221 pairs, and the sampled A records give identical sets.
+  - Headroom: about 3.5x under the 90 s limit.
+
+  Caveats
+
+  - Held-out is small. It has 501 true pairs, so its F1 is roughly ±1.5 points.
+  - Blocking caps recall at about 0.97. The scorer's remaining misses are mostly
+    pairs whose names differ completely and which have a single weak signal
+    (for example only a matching city).
+  - Remaining false positives are the same-name, one-sided decoys. An example is
+    Hirayx Steel LTD with a date versus HIRAYX STEEL LIMITED with nothing.
+  - Precision is measured on sampled A records only. I can't judge predictions
+    for the other 47,500, so confirm how the grader scores them.
+  - Independence assumptions: city and address overlap (the city sometimes comes
+    from the address). I left that as is, since the measured error is small.
+
+  Decision for Stage 4
+
+  Stage 4 is the end-to-end run.sh, matches.csv, claims.json, SETUP.md and a
+  pinned requirements.txt. For the final model, should I fit the weights and
+  threshold on all 2,500 labelled A records, or keep the dev-only model? Fitting
+  on all 2,500 uses about 43% more training pairs and is the more standard
+  choice. The claims would still come from the held-out numbers above. I
+  recommend fitting on all 2,500.
+
+> Let's proceed with Stage 4.
+
+  Final model decision:
+  Fit the final matching weights and decision threshold using all 2,500
+  labelled A records.
+
+  However:
+
+  Preserve the existing 70/30 split and development cross-validation results.
+
+  Do not change or overwrite the recorded held-out evaluation metrics.
+
+  The claims.json estimates must be based on the untouched held-out evaluation,
+  not the final model's training performance.
+
+  Clearly document that the final production model was refitted using all
+  available labelled records after evaluation.
+
+  STAGE 4 - FINAL DELIVERABLES
+
+  Create:
+
+  run.sh
+
+  matches.csv
+
+  claims.json
+
+  SETUP.md
+
+  requirements.txt with pinned dependencies.
+
+  Requirements:
+
+  Command must work exactly as specified:
+  ./run.sh register_a.csv register_b.csv matches.csv
+
+  Must work on a clean Linux machine after documented dependency installation.
+
+  Must operate offline.
+
+  Must use one CPU core.
+
+  Must finish in under 90 seconds.
+
+  Preserve the required output format: two columns, no header.
+
+  Preserve multiple valid B matches for one A record where appropriate.
+
+  Ensure record IDs are original IDs, not internal list positions.
+
+  Handle missing values, malformed rows and unexpected date formats safely.
+
+  Do not silently discard valid records.
+
+  Do not modify the existing normalization, blocking or scoring logic unless
+  necessary.
+
+  FINAL VALIDATION:
+
+  Run the complete pipeline on both 50,000-row files.
+
+  Measure total wall-clock runtime.
+
+  Verify output formatting.
+
+  Verify no duplicate output pairs.
+
+  Verify that every output ID exists in its respective input file.
+
+  Verify the script works with arbitrary input and output paths.
+
+  Check that execution does not use network access or multiple CPU cores.
+
+  Check that the final output is deterministic.
+
+  Confirm that the final model uses all 2,500 labelled records.
+
+  Ensure claims.json reflects the held-out metrics honestly.
+
+  Also provide a concise explanation of the final architecture and the exact
+  command needed to run the solution.
+
+  Do not claim successful validation unless you have actually executed and
+  verified it.
+
+● Stage 4 needs one design point settled first: the unseen datasets won't come
+  with sample_key.csv, so the final model (weights and threshold) has to be
+  trained once and shipped as a file. run.sh only loads it. I'll build it in
+  this order:
+
+  1. Harden the loader and add model save/load.
+  2. Re-run the Stage 3 evaluation unchanged and record its output, to preserve
+     the held-out numbers.
+  3. Train the final model on all 2,500 records.
+  4. Write the pipeline and the deliverables.
+  5. Run the validation.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The rapidfuzz 3.14.7 release needs Python 3.11 or newer, which a clean Ubuntu
+  22.04 machine may not have. I'm pinning an older release that supports Python
+  3.8+ and rerunning the evaluation on that exact version. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now the loader hardening and model serialization. These are the only changes
+  to existing modules, and I'll explain each.
+
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+● A real NUL byte got written into the file because my escape was unescaped one
+  level too early. I'll fix it at the byte level.
+
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+● Line endings are mixed across the files, so I'm normalising them to LF before
+  re-running the unchanged Stage 3 evaluation on the pinned dependency.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All the numbers match Stage 3, so the held-out record is saved in the eval
+  output file. The timing differs, at 51 s against Stage 3's 25 s, and I'm
+  checking that before moving on. · summary
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● The slowdown looks like machine noise, since candidate generation doesn't use
+  rapidfuzz and was still about 1.7x slower (18.5 s vs 10.7 s). I'll re-measure
+  properly during final validation, then move on to the training script,
+  pipeline, entry point and run.sh. · summary
+  Ran 1 shell command (ctrl+o to expand)
+
+● The final model is trained on 1,599 positive and 95,787 negative pairs from
+  all 2,500 labelled A records, with a threshold of 7.85 against 7.34 for the
+  dev-only model. I'm now running the exact required command for the first time
+  and timing it. · summary
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● On Windows, python3 is the Microsoft Store stub and doesn't actually run, so
+  I'm making run.sh pick the first Python that executes and meets the version
+  requirement. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The run finished in 55 s, under the 90 s limit, but that is slower than the 25
+  s from Stage 3 even in phases that don't use rapidfuzz, so I suspect machine
+  noise and want to confirm it before trusting the margin. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The machine is a laptop with variable clocks and a browser open, so these
+  numbers can't be trusted on their own. I'm rerunning with diagnostics to
+  measure the run-to-run variance, and that run will also cover the single-core
+  and network checks. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Runtime varies between 25 and 55 seconds run to run, so I'm profiling to find
+  safe speed-ups before accepting that margin; the other checks (single thread,
+  CPU time below wall time, no network modules, identical output) all hold.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Profiling output was clashing with my scratchpad profile.py, since Python
+  found it before the stdlib module; I'll rerun with -I to isolate it. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The profile is flat, with the largest cost (word matching) at only about 16%,
+  so I'm adding score_cutoff to the rapidfuzz calls and will check the output is
+  byte-identical afterward. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Output is byte-identical after the optimisation, and the runs took 37–47 s.
+  Now the documents. First I'll compute the exact held-out figures for
+  claims.json.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Now the final validation. First the exact required command, timed, then the
+  output checks. I'm checking IDs against the original input files independently
+  of the pipeline's own code.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The required command finished in 51.8 s, and the organisers' checker passes
+  with clean formatting. 1,238 A records (4.3%) have more than one B match, and
+  I'm moving on to arbitrary paths and determinism under different hash seeds.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Earlier diagnostics hinted that one thread was starved, so I'm pinning the
+  whole process to CPU 0 to test it properly and confirming the affinity mask
+  before checking the run still finishes well under 90 s. · summary
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● The start /affinity route is blocked here, so I'm pinning the Python process
+  from PowerShell right after launch instead. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The affinity readout shows 0b0 because my ctypes call passed the process
+  handle with the wrong type, so that reading can't be trusted. The run did
+  finish in 26 s, and I'm redoing the check with correct types and reading the
+  mask back from outside. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Confirmed on a single CPU: the run took 26 s with output matching matches.csv,
+  and the "4 threads" came from Windows overhead since Python used just one
+  thread. Next I'll test in a fresh virtualenv with only requirements.txt to
+  make sure the project doesn't rely on anything else in my Anaconda setup.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The clean environment gives identical output, so I'm now testing robustness
+  against hostile input like BOMs, junk dates, NUL bytes, invalid UTF-8 and
+  missing columns. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No crashes on hostile input, and each edge case behaves sensibly (accents,
+  multi-line names, and a skipped row with a warning). The real error exit codes
+  are next, followed by a network scan and confirming the model used all 2,500
+  records. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The only hit in the scan is an unused import threading in main.py, which
+  nothing starts. I'm re-running the full evaluation next to check that the
+  score_cutoff speed-up left every result unchanged. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The timing-mode pruning lines differ only because this re-run skipped
+  --timing; metrics, weights and held-out numbers all match. I'm deleting the
+  stray prof.out left in the project root by my profiling run. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Stage 4 is done. ./run.sh data/register_a.csv data/register_b.csv matches.csv
+  runs end to end and writes 30,147 matched pairs. All checks ran on this
+  Windows laptop. Python on Linux is the one thing I couldn't test.
+
+  Run command
+
+  pip install -r requirements.txt            # one-time, needs internet; offline
+  route is in SETUP.md
+  ./run.sh register_a.csv register_b.csv matches.csv
+
+  Final architecture
+
+  CSVs → normalize → index B (6 blocking keys) → per chunk of A: candidates →
+  prune → score → threshold → matches.csv
+
+  - Normalize: raw values are kept, and missing or junk values become "unknown".
+  - Blocking: name words, name 4-grams, full date, address, city+year and
+    registry digits propose candidates. The country filter is on, which I
+    measured as free.
+  - Scoring: six fields are compared at a few agreement levels. Each level has a
+    Fellegi–Sunter weight log2(m/u). Missing values weigh 0, and registry is
+    positive-only.
+  - Pruning: a lossless upper-bound prune skips the expensive name comparison
+    when a pair can't reach the threshold.
+  - Decision: every pair at or above the threshold (7.85) is written, with no
+    one-to-one assumption. Output is sorted, uses original IDs, and has no
+    header.
+  - The model is trained once and shipped. The unseen data has no labels, so
+    run.sh only loads model/model.json.
+
+  What I executed and verified
+
+  Check: Full run on both 50k files
+  Result: 30,147 pairs, 37–52 s wall-clock across runs (51.8 s for the formal
+    run)
+  ────────────────────────────────────────
+  Check: Output format
+  Result: Organisers' check_format.py passes. No header, 2 columns, LF line
+    endings, 0 duplicate pairs, sorted
+  ────────────────────────────────────────
+  Check: IDs
+  Result: 0 output IDs missing from their input file, checked independently
+  ────────────────────────────────────────
+  Check: Multiple B per A
+  Result: 1,238 A records have more than one B (4.3%; the key has 4.2%). For
+    the 66 labelled A with several true matches we output all of them for 63
+    (a sanity check only, since the model was refit on them)
+  ────────────────────────────────────────
+  Check: Arbitrary paths
+  Result: Relative paths, spaces, a different working directory and a new
+    nested output folder all give an identical file
+  ────────────────────────────────────────
+  Check: Determinism
+  Result: Identical across 6 runs, including a different PYTHONHASHSEED
+  ────────────────────────────────────────
+  Check: One core
+  Result: Pinned to 1 of 12 CPUs at OS level: 26 s, identical output. Python
+    had 1 active thread and CPU time stayed below wall time
+  ────────────────────────────────────────
+  Check: Offline
+  Result: socket, ssl, urllib, http and requests were never imported during a
+    run, and the static scan found no network code. Not a firewall-level test
+  ────────────────────────────────────────
+  Check: Clean install
+  Result: A fresh virtualenv with only rapidfuzz==3.9.7 produces an identical
+    result
+  ────────────────────────────────────────
+  Check: Malformed input
+  Result: BOM, short and long rows, blank IDs, junk dates, accents, NUL bytes,
+    invalid UTF-8, multi-line fields, missing columns and header-only files
+    all run without a crash. The row with no ID was skipped with a printed
+    warning
+  ────────────────────────────────────────
+  Check: Final model
+  Result: model.json records 2,500 labelled A records, 1,599 positive and
+    95,787 negative training pairs
+  ────────────────────────────────────────
+  Check: Held-out numbers preserved
+  Result: Re-running the evaluation reproduces them exactly (P 0.9936, R
+    0.9261, F1 0.9587). Output saved in reports/stage3_eval_output.txt
+
+  claims.json and what it means
+
+  It reports the held-out result of the dev-only model: precision 0.9936, recall
+  0.9261, F1 0.9587. The paragraph says plainly that the shipped model was
+  refit on all 2,500 records afterwards and has no untouched data left. Its
+  training-set F1 (0.955) is not quoted anywhere.
+
+  Changes beyond Stage 3
+
+  - Dependency pin: I pinned rapidfuzz==3.9.7, not the 3.14.7 I first installed,
+    because 3.14.7 needs Python ≥ 3.11 and a clean Linux box may have 3.10. I
+    re-ran the full evaluation on 3.9.7 and the numbers did not change. NumPy is
+    not used, so it is not in requirements.txt.
+  - Loader hardening in normalize.py: BOM, bad bytes, missing columns and ragged
+    rows are now tolerated. Only rows with no record_id are dropped, since they
+    can't be written, and each is reported in a warning.
+  - score_cutoff on rapidfuzz calls: faster, and the output is byte-identical.
+  - Line endings: I normalised all Python files to LF.
+
+  Caveats
+
+  - Runtime varies about 2x on this laptop (26–52 s for identical work). Even
+    the slow end is under 90 s, but the grader's machine is unknown.
+  - Linux is untested. run.sh was exercised through Git Bash on Windows, and I
+    couldn't verify the executable bit survives your transfer. SETUP.md includes
+    chmod +x run.sh.
+  - Python 3.8 compatibility is not tested. I ran only 3.12. The code uses
+    nothing newer, and run.sh checks for ≥ 3.8.
+  - The F1 estimate is noisy. The held-out set has only 501 true pairs, so
+    expect about ±1.5 points. Performance on the unseen pair depends on it
+    resembling this data.
+  - Precision is verified only for labelled A records. The other 47,500 A
+    predictions can't be checked here.
+
+> <ide_opened_file>The user opened the file
+  c:\Users\maitr\Documents\recon\data\register_a.csv in the IDE. This may or
+  may not be related to the current task.</ide_opened_file>
+
+> Perform a final read-only submission audit. Do not modify any files.
+
+  Explain why the shipped model threshold is 7.85 while the Stage 3 threshold
+  was 7.34. Confirm which threshold was used to calculate the held-out metrics
+  in claims.json.
+
+  Verify that the held-out evaluation uses only the dev-trained model and that
+  no held-out labels influenced its weights or threshold.
+
+  Confirm that the shipped model/model.json contains the final model fitted on
+  all 2,500 labelled A records.
+
+  Inspect run.sh for Linux compatibility. Identify any Windows/Git Bash
+  assumptions, path issues, or shell commands that may behave differently on
+  Linux.
+
+  Check whether the Python code genuinely supports Python 3.8 and whether
+  rapidfuzz==3.9.7 supports that version.
+
+  Verify that SETUP.md contains exact installation and execution instructions,
+  including the offline dependency installation route.
+
+  Confirm that the output format and runtime requirements are satisfied by the
+  actual implementation.
+
+  Return a concise report with PASS, WARNING, or FAIL for each item. Do not
+  change the implementation or tune the model.
+● I'll run this audit read-only. Nothing inside the project folder will be
+  changed. That means no .pyc files (I'll use -B), and all scratch work and test
+  outputs go to the scratchpad. First I'll gather the evidence: the code paths,
+  the shell script, the docs, and which Python versions are available here.
+
+  Searched for 1 pattern, read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● There's no __pycache__ in the project, so the folder is clean. I'll look for
+  an older interpreter to test Python 3.8 support for real, not just by reading
+  the code.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● No Python 3.8–3.10 interpreter is available here, so I can only check 3.8
+  support statically and by wheel availability, and I'll note that in the
+  report. Next I'm recomputing both models from scratch to compare against the
+  shipped file and claims.json. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The model checks are conclusive. Now the Python 3.8 support, rapidfuzz wheel
+  availability, and a test of the offline install route, all in the scratchpad.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Python side checks out. Next I'll test the offline-install route from
+  SETUP.md, the no-venv case, and re-run the shipped command to confirm
+  matches.csv matches current output. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● One last check: confirm that the audit left the project untouched.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Those timestamps all date from Stage 4 (13:09 or earlier), not from this
+  audit. Here's a tighter window covering the audit itself:
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Final submission audit
+
+  I changed no files in the project. A check after the audit found nothing
+  modified in the project, and no __pycache__. I kept all scratch work in the
+  scratchpad.
+
+  ┌─────┬─────────────────────────────────────────────┬─────────────────────┐
+  │  #  │                    Item                     │       Verdict       │
+  ├─────┼─────────────────────────────────────────────┼─────────────────────┤
+  │ 1   │ Threshold 7.85 vs 7.34                      │ PASS                │
+  ├─────┼─────────────────────────────────────────────┼─────────────────────┤
+  │ 2   │ Threshold behind the claims.json metrics    │ PASS                │
+  ├─────┼─────────────────────────────────────────────┼─────────────────────┤
+  │ 3   │ Held-out evaluation uses only the           │ PASS with WARNING   │
+  │     │ dev-trained model                           │                     │
+  ├─────┼─────────────────────────────────────────────┼─────────────────────┤
+  │ 4   │ model.json is the all-2,500 model           │ PASS                │
+  ├─────┼─────────────────────────────────────────────┼─────────────────────┤
+  │ 5   │ run.sh Linux compatibility                  │ PASS with WARNINGS  │
+  ├─────┼─────────────────────────────────────────────┼─────────────────────┤
+  │ 6   │ Python 3.8 and rapidfuzz==3.9.7             │ PASS (static only)  │
+  ├─────┼─────────────────────────────────────────────┼─────────────────────┤
+  │ 7   │ SETUP.md instructions, including offline    │ PASS with minor     │
+  │     │ install                                     │ WARNING             │
+  ├─────┼─────────────────────────────────────────────┼─────────────────────┤
+  │ 8   │ Output format and runtime                   │ PASS                │
+  └─────┴─────────────────────────────────────────────┴─────────────────────┘
+
+  1. Why 7.85 vs 7.34: PASS
+
+  They are two different models, each with its own threshold chosen by the same
+  rule: the midpoint of the F1 plateau, meaning scores within 0.005 of the best
+  F1.
+  - 7.34 comes from the dev-only model: 1,111 positive and 66,958 negative
+    pairs. Its plateau runs from 6.66 to 8.01.
+  - 7.85 comes from the refit on all 2,500 A records: 1,599 positive and 95,787
+    negative pairs. Its plateau runs from 7.48 to 8.22.
+  - The weights differ by up to 3.2 log2 units between the two fits, so the
+    score scale shifted slightly.
+  - 7.85 lies inside the dev-only plateau. On dev data, the dev-only model
+    scores F1 0.9544 at 7.34 and 0.9529 at 7.85, so the choice barely matters.
+  - The shipped model and threshold were not measured on held-out data, because
+    that data is now in its training set.
+
+  2. Threshold behind claims.json: PASS
+
+  - I recomputed the dev-only model and got the held-out result at its own
+    threshold, 7.336: TP 464, predicted 467, true 501. That gives precision
+    0.99358, recall 0.92615 and F1 0.95868.
+  - These round to the claims.json values of 0.9936, 0.9261 and 0.9587, so they
+    match.
+  - The claims paragraph says the shipped model uses 7.85 and was refit
+    afterwards, so the claim is honest about this.
+
+  3. No held-out influence on the evaluation: PASS with WARNING
+
+  - Code and data:
+    - Dev and held-out A ids do not overlap (1,750 and 750).
+    - eval_scorer.py fits weights and threshold on dev_rows only.
+    - Held-out rows are only scored. The training rows contain 0 held-out A
+      records.
+  - Cross-validation: the folds also use dev only.
+  - Warning (pre-split choices): earlier design choices were made before the
+    split existed, using profiling and sweeps over all 2,500 sampled A records.
+    These were normalisation rules, the blocking caps (token 25, q-gram 60 with
+    at least 4 shared), and the fixed level cut-offs.
+    - The effect is likely small: about three coarse knobs, chosen for candidate
+      volume, with a difference of about 3 pairs.
+    - It is not strictly clean, so the held-out numbers are slightly optimistic.
+  - Not leakage: the two later feature changes used dev-only error analysis. The
+    held-out set was first read after all design decisions, and later re-runs
+    were deterministic repeats.
+
+  4. model.json: PASS
+
+  - meta records labelled_a_records: 2500, true_pairs: 1649, 1,599 positives and
+    95,787 negatives.
+  - I refit from scratch and compared it with the file. The maximum weight
+    difference is 0.0 and the threshold matches exactly (7.8478). Against the
+    dev-only model the difference is 3.17, so the file is not the dev-only
+    model.
+  - Registry weights are positive-only: the weight for "different digits" is
+    0.0.
+
+  5. run.sh on Linux: PASS with WARNINGS
+
+  - Windows or Git Bash assumptions: none in the script. It uses #!/usr/bin/env
+    bash, set -euo pipefail, quoted paths, BASH_SOURCE, and no OS-specific
+    commands. It has LF line endings and no /tmp or drive paths. Python source
+    files open with explicit UTF-8, so the locale won't matter.
+  - Warning A: dependencies must be visible to the chosen Python. run.sh uses
+    python3 from PATH. If rapidfuzz was installed only in an unactivated .venv,
+    it fails with ModuleNotFoundError and exit 1. I reproduced this. SETUP.md
+    covers it (activate the venv or set PYTHON=), but a grader that runs
+    ./run.sh directly would hit it.
+  - Warning B: the executable bit can be lost. It was present only under Git
+    Bash on NTFS and may not survive a zip or copy. SETUP.md includes chmod +x
+    run.sh.
+  - Warning C: invocation limits. sh run.sh would fail because the script is
+    bash-only. A symlinked run.sh would resolve src/ wrongly. Both are unlikely.
+  - Untested: I did not run on Linux.
+
+  6. Python 3.8 and rapidfuzz: PASS (static only)
+
+  - All nine src/ files parse with the Python 3.8 grammar. A search found no
+    3.9+ APIs (removeprefix, list[int] hints, | unions, walrus, match,
+    bit_count).
+  - rapidfuzz 3.9.7 declares Requires-Python >=3.8. I confirmed manylinux wheels
+    for cp38 through cp312, on x86_64 and aarch64 (via pip download), so no
+    compiler is needed.
+  - Limitation: no 3.8–3.10 interpreter exists on this machine, so the 3.8 run
+    itself is unverified. I ran only on 3.12.
+
+  7. SETUP.md: PASS with minor WARNING
+
+  - It has the exact install, run and offline commands.
+  - I tested the offline route: pip download → fresh venv → pip install
+    --no-index --find-links → rapidfuzz 3.9.7 imported.
+  - The route requires the same OS, CPU and Python version for the wheels, and
+    SETUP.md says so.
+  - Minor: cd reconciler is a placeholder, while the folder here is recon.
+
+  8. Output format and runtime: PASS
+
+  - The shipped command was re-run to a scratchpad file. It is byte-identical to
+    the shipped matches.csv: 30,147 pairs in 26.2 s.
+  - Earlier runs on this machine took 26–52 s because of machine noise.
+  - The organisers' format checker passes, with no header, no CRLF and 30,147
+    lines.
+  - Earlier validation covered single-core operation, determinism, arbitrary
+    paths, a clean venv and the absence of network modules. The audit found no
+    reason to revisit those.
+  - Caveat: runtime was measured only on this laptop.
+
+  Before you submit
+
+  - Plan on the PATH Python having rapidfuzz installed (Warning A).
+  - Tell whoever runs it about chmod +x run.sh (Warning B).
+
+> Please make a documentation-only update to SETUP.md. Do not modify any Python
+  files, model files, matching logic, thresholds, or existing evaluation
+  results.
+
+  Add a short section at the beginning titled Evaluator Quick Start.
+
+  Include:
+
+  Install dependencies:
+
+  pip install -r requirements.txt
+
+  Run the reconciler:
+
+  ./run.sh register_a.csv register_b.csv matches.csv
+
+  Explain that the three arguments are:
+
+  First: Register A input CSV
+
+  Second: Register B input CSV
+
+  Third: Output CSV path
+
+  Explain that the output contains two columns (a_record_id,b_record_id), with
+  no header, one predicted matching pair per line.
+
+  Mention that the program loads the pre-trained weights from model/model.json;
+  it does not retrain during execution.
+
+  Mention that execution is offline and designed for a single CPU core.
+
+  Include the Python and dependency requirements accurately based on the
+  existing project.
+
+  Keep it concise and ensure every command and statement matches the actual
+  implementation.
+
+  After editing, show me the updated section and confirm that no other files
+  were modified.
+
+● Update(SETUP.md)
+  ⎿  Added 27 lines
+       1  # SETUP - The Reconciler
+       2 
+       3 +## Evaluator Quick Start                                       
+       4 +                                                               
+       5 +Requirements: Linux with `bash`, **Python 3.8 or newer**, and o
+         +ne pinned package,                                             
+       6 +`rapidfuzz==3.9.7` (listed in `requirements.txt`; everything el
+         +se is the standard library).                                   
+       7 +                                                               
+       8 +```bash                                                        
+       9 +pip install -r requirements.txt                                
+      10 +./run.sh register_a.csv register_b.csv matches.csv             
+      11 +```                                                            
+      12 +                                                               
+      13 +- Run `pip` with the same Python that `run.sh` will use: activa
+         +te your virtualenv first,                                      
+      14 +  or run `PYTHON=/path/to/python ./run.sh ...`. If `run.sh` is 
+         +not executable, run                                            
+      15 +  `chmod +x run.sh` once.                                      
+      16 +- Arguments, in order: **(1)** Register A input CSV, **(2)** Re
+         +gister B input CSV,                                            
+      17 +  **(3)** output CSV path.                                     
+      18 +- Output: two columns, `a_record_id,b_record_id`, **no header**
+         +, one predicted matching pair                                  
+      19 +  per line (original record ids). One A record can appear on se
+         +veral lines if several B                                       
+      20 +  records match it.                                            
+      21 +- The program loads pre-trained weights and the decision thresh
+         +old from `model/model.json`;                                   
+      22 +  it does **not** retrain during execution and needs no labels.
+      23 +- Execution is offline (no network access after the one-time `p
+         +ip install`) and is designed                                   
+      24 +  for a single CPU core (single process, single thread).       
+      25 +                                                               
+      26 +Details, offline installation and reproduction steps follow bel
+         +ow.                                                            
+      27 +                                                               
+      28 +---                                                            
+      29 +                                                               
+      30  Matches company records between two registers. Pure Python plus
+           one dependency
+      31  (`rapidfuzz`, pinned). Runs on one CPU core, fully offline, in
+          well under 90 s.
+      32 
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● I added the Evaluator Quick Start section to the top of SETUP.md. Only that
+  file changed.
+
+  Here is the new section, as it now reads:
+
+  ## Evaluator Quick Start
+
+  Requirements: Linux with `bash`, **Python 3.8 or newer**, and one pinned
+  package,
+  `rapidfuzz==3.9.7` (listed in `requirements.txt`; everything else is the
+  standard library).
+
+      pip install -r requirements.txt
+      ./run.sh register_a.csv register_b.csv matches.csv
+
+  - Run `pip` with the same Python that `run.sh` will use: activate your
+  virtualenv first,
+    or run `PYTHON=/path/to/python ./run.sh ...`. If `run.sh` is not executable,
+  run
+    `chmod +x run.sh` once.
+  - Arguments, in order: (1) Register A input CSV, (2) Register B input CSV,
+    (3) output CSV path.
+  - Output: two columns, `a_record_id,b_record_id`, no header, one predicted
+  matching pair
+    per line (original record ids). One A record can appear on several lines if
+  several B
+    records match it.
+  - The program loads pre-trained weights and the decision threshold from
+  `model/model.json`;
+    it does not retrain during execution and needs no labels.
+  - Execution is offline (no network access after the one-time `pip install`)
+  and is designed
+    for a single CPU core (single process, single thread).
+
+  Details, offline installation and reproduction steps follow below.
+
+  (In the file itself the two commands sit in a fenced bash code block, shown
+  indented here only to keep this message readable.)
+
+  - Why those requirements: each statement matches what the project does.
+    rapidfuzz==3.9.7 is the only line in requirements.txt, and run.sh requires
+    Python 3.8 or newer. The two notes about the venv and chmod +x cover the
+    first two warnings from the audit.
+  - Other files: a check of file modification times (last 3 minutes) lists only
+    SETUP.md. The Python files, model/model.json, claims.json, matches.csv,
+    reports/ and the threshold and evaluation results are untouched. I ran
+    nothing that executes project code, so no __pycache__ was created.
